@@ -696,12 +696,9 @@ function clamp01(v) {
   return Math.max(0, Math.min(1, v));
 }
 
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3);
+// C² continuous curve (zero abrupt acceleration/deceleration at phase boundaries)
+function smootherstep(t) {
+  return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
 function setupMoonPortalScroll() {
@@ -716,104 +713,163 @@ function setupMoonPortalScroll() {
   const projection = document.getElementById('phase-arch-projection');
   const progressFill = document.getElementById('portal-progress-fill');
   const stepLabel = document.getElementById('portal-step-label');
-  const showcase = document.getElementById('hero-showcase');
 
   if (!runway || !moonStage || !horizon || !projection) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ticking = false;
+  const mandalaGroups = mandala ? mandala.querySelectorAll('g') : [];
+
+  // Exact optical center offset calculated cleanly on load/resize
+  let centerShiftX = 240;
+  function measureCenterOffset() {
+    if (window.innerWidth <= 1024) {
+      centerShiftX = 0;
+      return;
+    }
+    const prev = moonStage.style.transform;
+    moonStage.style.transform = 'none';
+    const r = moonStage.getBoundingClientRect();
+    moonStage.style.transform = prev;
+    centerShiftX = window.innerWidth * 0.5 - (r.left + r.width * 0.5);
+  }
 
   const clearInlineStyles = () => {
-    [moonStage, mandala, readout, dragHint, horizon, beamWrap, beam, projection, showcase].forEach((el) => {
+    [moonStage, mandala, readout, dragHint, horizon, beamWrap, beam, projection].forEach((el) => {
       if (el) el.style.cssText = '';
     });
+    mandalaGroups.forEach((g) => { g.style.animationPlayState = 'running'; });
     projection.classList.add('is-interactive');
   };
 
-  function updatePortal() {
-    ticking = false;
-    if (prefersReduced || window.innerWidth <= 1024) {
-      clearInlineStyles();
-      return;
-    }
+  let targetP = 0;
+  let currentP = 0;
+  let rafId = null;
+  let lastFrame = 0;
 
+  function readScrollProgress() {
     const rect = runway.getBoundingClientRect();
     const scrollable = runway.offsetHeight - window.innerHeight;
-    if (scrollable <= 0) return;
+    if (scrollable <= 0) return 0;
+    return clamp01(-rect.top / scrollable);
+  }
 
-    const p = clamp01(-rect.top / scrollable);
+  function applyPortal(p) {
+    // Phase A (0.00 → 0.58): Silky zoom straight into the Moon along the exact optical centerline
+    const zoomT = smootherstep(clamp01(p / 0.58));
+    const readoutFade = smootherstep(clamp01(p / 0.24));
+    const mandalaFade = smootherstep(clamp01(p / 0.34));
 
-    // Phase A (0.04 → 0.50): Zoom dramatically into the Moon & glide to horizontal center
-    const zoomT = easeInOutCubic(clamp01((p - 0.04) / 0.46));
-    const readoutFade = easeOutCubic(clamp01((p - 0.02) / 0.24));
-    const mandalaFade = easeOutCubic(clamp01((p - 0.04) / 0.30));
+    // Scale gently & drift downward so the Moon's curve naturally morphs into a horizontal horizon
+    const moonScale = 1 + zoomT * 1.65;
+    const moonShiftY = zoomT * window.innerHeight * 0.29;
+    const moonFadeOut = smootherstep(clamp01((p - 0.38) / 0.28));
 
-    // Calculate horizontal shift so left-column Moon centers on the viewport cleanly
-    const centerShiftX = showcase ? Math.min(280, showcase.clientWidth * 0.245) : 240;
-    const moonScale = 1 + zoomT * 2.05;
-    const moonShiftY = zoomT * window.innerHeight * 0.34;
-    const moonFadeOut = easeOutCubic(clamp01((p - 0.44) / 0.20));
-
-    moonStage.style.transform = `translate3d(${(centerShiftX * zoomT).toFixed(1)}px, ${moonShiftY.toFixed(1)}px, 0) scale(${moonScale.toFixed(3)})`;
-    moonStage.style.opacity = (1 - moonFadeOut).toFixed(3);
+    moonStage.style.transform = `translate3d(${(centerShiftX * zoomT).toFixed(2)}px, ${moonShiftY.toFixed(2)}px, 0) scale(${moonScale.toFixed(4)})`;
+    moonStage.style.opacity = (1 - moonFadeOut).toFixed(4);
     moonStage.style.pointerEvents = p > 0.14 ? 'none' : 'auto';
 
     if (mandala) {
-      mandala.style.opacity = (1 - mandalaFade).toFixed(3);
-      mandala.style.transform = `scale(${(1 + mandalaFade * 0.65).toFixed(3)})`;
+      const mOp = 1 - mandalaFade;
+      mandala.style.opacity = mOp.toFixed(4);
+      mandala.style.transform = `translate3d(0, 0, 0) scale(${(1 + mandalaFade * 0.55).toFixed(4)})`;
+      const play = mOp > 0.02 ? 'running' : 'paused';
+      mandalaGroups.forEach((g) => { g.style.animationPlayState = play; });
     }
     if (readout) {
-      readout.style.opacity = (1 - readoutFade).toFixed(3);
-      readout.style.transform = `translate3d(${(readoutFade * 68).toFixed(1)}px, 0, 0)`;
-      readout.style.pointerEvents = p > 0.18 ? 'none' : 'auto';
+      readout.style.opacity = (1 - readoutFade).toFixed(4);
+      readout.style.transform = `translate3d(${(readoutFade * 64).toFixed(2)}px, 0, 0)`;
+      readout.style.pointerEvents = p > 0.16 ? 'none' : 'auto';
     }
     if (dragHint) {
-      dragHint.style.opacity = (1 - easeOutCubic(clamp01(p / 0.12))).toFixed(3);
+      dragHint.style.opacity = (1 - smootherstep(clamp01(p / 0.14))).toFixed(4);
     }
 
-    // Phase B (0.34 → 0.68): Horizontal cratered lunar surface glides smoothly up into view
-    const horizonT = easeOutCubic(clamp01((p - 0.34) / 0.34));
-    horizon.style.opacity = horizonT.toFixed(3);
-    horizon.style.transform = `translate3d(0, ${((1 - horizonT) * 24).toFixed(2)}%, 0) scale(${(1.06 - horizonT * 0.06).toFixed(3)})`;
+    // Phase B (0.26 → 0.68): Long velvety crossfade into horizontal cratered NASA lunar surface
+    const horizonT = smootherstep(clamp01((p - 0.26) / 0.42));
+    horizon.style.opacity = horizonT.toFixed(4);
+    horizon.style.transform = `translate3d(0, ${((1 - horizonT) * 18).toFixed(2)}%, 0) scale(${(1.05 - horizonT * 0.05).toFixed(4)})`;
 
-    // Phase C (0.48 → 0.88): Vertical holographic projection beam & Eight Sacred Phases unfold upright!
-    const beamT = easeOutCubic(clamp01((p - 0.46) / 0.26));
-    const projT = easeOutCubic(clamp01((p - 0.50) / 0.38));
+    // Phase C (0.42 → 0.94): Feathered vertical beam & Eight Sacred Phases unfold cleanly upright
+    const beamT = smootherstep(clamp01((p - 0.42) / 0.34));
+    const projT = smootherstep(clamp01((p - 0.50) / 0.42));
 
-    if (beamWrap) {
-      beamWrap.style.opacity = beamT.toFixed(3);
-    }
-    if (beam) {
-      beam.style.transform = `scaleY(${(0.15 + beamT * 0.85).toFixed(3)})`;
-    }
+    if (beamWrap) beamWrap.style.opacity = beamT.toFixed(4);
+    if (beam) beam.style.transform = `translate3d(0, 0, 0) scaleY(${(0.08 + beamT * 0.92).toFixed(4)})`;
 
-    const projY = (1 - projT) * 110;
-    const projScale = 0.72 + projT * 0.28;
-    const projRotateX = (1 - projT) * 72; // Starts flat on lunar surface, stands upright vertically!
-    projection.style.opacity = projT.toFixed(3);
-    projection.style.transform = `translate3d(-50%, ${projY.toFixed(1)}px, 0) scale(${projScale.toFixed(3)}) rotateX(${projRotateX.toFixed(1)}deg)`;
-    projection.classList.toggle('is-interactive', projT > 0.65);
+    const projY = (1 - projT) * 92;
+    const projScale = 0.78 + projT * 0.22;
+    const projRotateX = (1 - projT) * 62;
+    projection.style.opacity = projT.toFixed(4);
+    projection.style.transform = `translate3d(-50%, ${projY.toFixed(2)}px, 0) scale(${projScale.toFixed(4)}) rotateX(${projRotateX.toFixed(2)}deg)`;
+    projection.classList.toggle('is-interactive', projT > 0.62);
 
-    // Subtle scroll status cue
-    if (progressFill) progressFill.style.width = `${(p * 100).toFixed(1)}%`;
+    // Subtle scroll cue
+    if (progressFill) progressFill.style.width = `${(p * 100).toFixed(2)}%`;
     if (stepLabel) {
       if (p < 0.12) stepLabel.textContent = 'Scroll to zoom into the Moon';
-      else if (p < 0.42) stepLabel.textContent = 'Descending toward the lunar surface';
+      else if (p < 0.40) stepLabel.textContent = 'Descending toward the lunar surface';
       else if (p < 0.68) stepLabel.textContent = 'Lunar horizon reached • Projecting phases';
       else stepLabel.textContent = 'Eight Sacred Phases projected above surface';
     }
   }
 
-  const onScroll = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(updatePortal);
+  function animate(now) {
+    if (prefersReduced || window.innerWidth <= 1024) {
+      rafId = null;
+      clearInlineStyles();
+      return;
+    }
+
+    const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
+    lastFrame = now;
+
+    // Frame-rate independent exponential damping (feels identical at 60Hz, 120Hz, 144Hz!)
+    const factor = 1 - Math.exp(-dt * 8.5);
+    currentP += (targetP - currentP) * factor;
+
+    if (Math.abs(targetP - currentP) < 0.00035) {
+      currentP = targetP;
+      applyPortal(currentP);
+      rafId = null;
+      lastFrame = 0;
+      return;
+    }
+
+    applyPortal(currentP);
+    rafId = requestAnimationFrame(animate);
+  }
+
+  function kickLoop() {
+    targetP = readScrollProgress();
+    if (!rafId) {
+      lastFrame = 0;
+      rafId = requestAnimationFrame(animate);
+    }
+  }
+
+  const onResize = () => {
+    measureCenterOffset();
+    if (prefersReduced || window.innerWidth <= 1024) {
+      clearInlineStyles();
+    } else {
+      targetP = readScrollProgress();
+      currentP = targetP;
+      applyPortal(currentP);
     }
   };
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  updatePortal();
+  measureCenterOffset();
+  window.addEventListener('scroll', kickLoop, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+
+  // Snap cleanly to initial position on first load
+  targetP = readScrollProgress();
+  currentP = targetP;
+  if (prefersReduced || window.innerWidth <= 1024) {
+    clearInlineStyles();
+  } else {
+    applyPortal(currentP);
+  }
 }
 
 function renderOrbitDiagram() {
