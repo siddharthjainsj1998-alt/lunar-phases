@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SELENE — Lunar Observatory for Selenophiles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Animated Deep-Space Universe Background -->
+  <canvas id="universe-canvas" aria-hidden="true"></canvas>
+  <div class="cosmic-vignette" aria-hidden="true"></div>
+
+  <!-- Top Utility Bar & Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="utility-strip">
+      <div class="utility-inner">
+        <div class="utility-left">
+          <span class="pulse-dot"></span>
+          <span id="live-utc-clock">UTC — Live Ephemeris</span>
+          <span class="sep">•</span>
+          <span id="utility-phase-text">Calculating phase…</span>
+        </div>
+        <div class="utility-right">
+          <span id="utility-next-full">Next Full Moon: —</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Primary Navigation">
+      <a href="#home" class="brand" data-nav="home">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1" stroke-opacity="0.7" />
+          <circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.4" />
+          <polygon points="24,6 39.5,33 8.5,33" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.55" fill="none" />
+          <polygon points="24,42 8.5,15 39.5,15" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.35" fill="none" />
+          <path d="M27.5 16.5a8 8 0 1 0 0 15 6.4 6.4 0 1 1 0-15Z" fill="currentColor" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">SELENE</span>
+          <span class="brand-sub">Lunar Observatory</span>
+        </div>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#home" class="active" data-nav="home">Home</a></li>
+        <li><a href="#current-phase" data-nav="current-phase">Current Phase</a></li>
+        <li><a href="#phases-orbit" data-nav="phases-orbit">Phases &amp; Orbit</a></li>
+        <li><a href="#calendar-journey" data-nav="calendar-journey">Month &amp; Year</a></li>
+        <li><a href="#moon-history" data-nav="moon-history">Moon History</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="hero-section">
+      <div class="hero-intro reveal">
+        <p class="eyebrow">Welcome To</p>
+        <h1 class="hero-title">Selene</h1>
+        <p class="hero-subtitle">
+          A living lunar observatory for selenophiles. Watch real NASA imagery breathe through every shadow, trace the Moon’s endless orbit across months and years, and relive its violent birth 4.5 billion years ago.
+        </p>
+        <div class="hero-actions">
+          <a href="#current-phase" class="btn btn-outline">Inspect Current Phase</a>
+          <a href="#calendar-journey" class="btn btn-primary">Explore 2026 Journey</a>
+        </div>
+      </div>
+
+      <!-- Scroll-Driven Moon Zoom → Horizontal Surface → Holographic Projection Theater -->
+      <div class="moon-portal-runway" id="moon-portal-runway">
+        <div class="moon-portal-sticky" id="moon-portal-sticky">
+          <!-- Razor-sharp Horizontal Lunar Horizon (real NASA Orion photograph) -->
+          <div class="lunar-horizon-backdrop" id="lunar-horizon-backdrop" aria-hidden="true">
+            <img src="assets/earthset-orion.jpg" alt="" class="lunar-horizon-img" />
+            <div class="lunar-horizon-atmosphere"></div>
+            <div class="lunar-horizon-rim"></div>
+          </div>
+
+          <!-- Vertical Holographic Projection Light Beam Rising from Moon Surface -->
+          <div class="projection-beam-wrap" id="projection-beam-wrap" aria-hidden="true">
+            <div class="projection-beam"></div>
+            <div class="projection-emitter"></div>
+          </div>
+
+          <!-- Sacred Geometry + Live 3D Moon Split -->
+          <div class="hero-showcase" id="hero-showcase">
+            <div class="hero-moon-stage reveal" id="hero-moon-stage">
+              <!-- Delicate orbital mandala SVG frame inspired by reference layout -->
+              <svg class="mandala-svg" id="hero-mandala-svg" viewBox="0 0 560 560" fill="none" aria-hidden="true">
+                <g class="mandala-spin-slow">
+                  <circle cx="280" cy="280" r="248" stroke="rgba(214,200,255,0.22)" stroke-width="0.9" stroke-dasharray="3 6" />
+                  <circle cx="280" cy="280" r="222" stroke="rgba(214,200,255,0.28)" stroke-width="0.9" />
+                  <polygon points="280,58 472,169 472,391 280,502 88,391 88,169" stroke="rgba(214,200,255,0.16)" stroke-width="0.8" />
+                  <polygon points="280,58 472,391 88,391" stroke="rgba(214,200,255,0.13)" stroke-width="0.7" />
+                  <polygon points="280,502 88,169 472,169" stroke="rgba(214,200,255,0.13)" stroke-width="0.7" />
+                  <circle cx="280" cy="58" r="7" fill="#090512" stroke="rgba(228,218,255,0.7)" stroke-width="1" />
+                  <circle cx="472" cy="169" r="7" fill="#090512" stroke="rgba(228,218,255,0.7)" stroke-width="1" />
+                  <circle cx="472" cy="391" r="7" fill="rgba(230,224,255,0.85)" stroke="rgba(228,218,255,0.8)" stroke-width="1" />
+                  <circle cx="280" cy="502" r="7" fill="#090512" stroke="rgba(228,218,255,0.7)" stroke-width="1" />
+                  <circle cx="88" cy="391" r="7" fill="#090512" stroke="rgba(228,218,255,0.7)" stroke-width="1" />
+                  <circle cx="88" cy="169" r="7" fill="#090512" stroke="rgba(228,218,255,0.7)" stroke-width="1" />
+                </g>
+                <g class="mandala-spin-reverse">
+                  <circle cx="280" cy="280" r="196" stroke="rgba(167,139,250,0.22)" stroke-width="0.8" />
+                  <path d="M280 84 L320 240 L476 280 L320 320 L280 476 L240 320 L84 280 L240 240 Z" stroke="rgba(196,181,253,0.15)" stroke-width="0.8" />
+                </g>
+              </svg>
+
+              <div class="moon-glow-aura" id="hero-moon-aura"></div>
+              <canvas id="hero-moon-canvas" width="420" height="420" class="interactive-moon-canvas" title="Drag to rotate the 3D Moon around to its Far Side"></canvas>
+              <span class="drag-hint" id="hero-drag-hint">✦ Drag to spin 360° • Scroll to land on the Moon</span>
+            </div>
+
+            <div class="hero-readout reveal" id="hero-readout">
+              <span class="pill-tag" id="hero-live-badge">Live Night Sky</span>
+              <h2 class="section-heading" id="hero-phase-name">Waxing Gibbous</h2>
+              <p class="hero-phase-copy" id="hero-phase-desc">
+                Loading live astronomical ephemeris from NASA lunar geometry…
+              </p>
+
+              <div class="hero-stat-grid">
+                <div class="mini-stat">
+                  <span class="stat-label">Illumination</span>
+                  <strong class="stat-value" id="hero-illum">—%</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="stat-label">Lunar Age</span>
+                  <strong class="stat-value" id="hero-age">—</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="stat-label">Distance</span>
+                  <strong class="stat-value" id="hero-distance">— km</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="stat-label">Zodiac Sign</span>
+                  <strong class="stat-value" id="hero-zodiac">—</strong>
+                </div>
+              </div>
+
+              <div class="upcoming-strip" id="hero-upcoming-strip"></div>
+
+              <div class="supermoon-alert" id="supermoon-alert">
+                <span class="alert-icon">☾</span>
+                <div>
+                  <strong>Upcoming Highlight:</strong>
+                  <span id="supermoon-alert-text">Peak Cold Supermoon — Dec 23, 2026</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Arched 8-Phase Moon Ribbon — rises vertically as a hologram above the horizontal lunar surface -->
+          <div class="phase-arch-projection" id="phase-arch-projection">
+            <div class="phase-arch-band" id="phase-arch-band">
+              <div class="hologram-scanline" aria-hidden="true"></div>
+              <div class="phase-arch-track" id="phase-arch-track" role="list" aria-label="Eight Major Moon Phases"></div>
+              <div class="phase-arch-footer">
+                <h3>The Eight Sacred Phases</h3>
+                <p>Select any phase above to open its realistic view, orbital angle, and selenophile observing notes.</p>
+                <a href="#phases-orbit" class="btn btn-outline btn-sm">See Full Orbital Dance</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimal Scroll Cue -->
+          <div class="portal-progress-indicator" id="portal-progress-indicator" aria-hidden="true">
+            <span class="portal-step-label" id="portal-step-label">Approach the Moon</span>
+            <div class="portal-progress-track">
+              <div class="portal-progress-fill" id="portal-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Dedicated Feature Columns -->
+      <div class="columns-hub reveal">
+        <p class="eyebrow center">Navigate The Universe</p>
+        <h2 class="section-heading center">Four Pillars of Selenophilia</h2>
+        <div class="four-columns">
+          <a href="#current-phase" class="column-card" data-jump="current-phase">
+            <span class="col-num">01</span>
+            <div class="col-icon">◐</div>
+            <h3>Current Phase</h3>
+            <p>Live NASA-inspired lunar telemetry, Apollo landing sites, libration dials, and real-time time scrubbing.</p>
+            <span class="col-cta">Open Observatory →</span>
+          </a>
+          <a href="#phases-orbit" class="column-card" data-jump="phases-orbit">
+            <span class="col-num">02</span>
+            <div class="col-icon">◎</div>
+            <h3>Phases &amp; Revolution</h3>
+            <p>Interactive elliptical Earth–Moon orbit showing how sunlight paints all 8 phases across the month.</p>
+            <span class="col-cta">Launch Orbit →</span>
+          </a>
+          <a href="#calendar-journey" class="column-card" data-jump="calendar-journey">
+            <span class="col-num">03</span>
+            <div class="col-icon">✦</div>
+            <h3>Month &amp; Year Journey</h3>
+            <p>Track every single night’s moon, named Full Moons, 2026 Supermoons, Blue Moon, and Blood Moon eclipses.</p>
+            <span class="col-cta">View Almanac →</span>
+          </a>
+          <a href="#moon-history" class="column-card" data-jump="moon-history">
+            <span class="col-num">04</span>
+            <div class="col-icon">☄</div>
+            <h3>History of the Moon</h3>
+            <p>Journey 4.53 billion years from the fiery Theia collision and magma oceans to Apollo footprints and Artemis.</p>
+            <span class="col-cta">Travel Back in Time →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CURRENT PHASE OBSERVATORY (NASA SVS INSPIRED) ==================== -->
+    <section id="current-phase" class="content-section">
+      <div class="section-header reveal">
+        <p class="eyebrow">Live Lunar Instrument</p>
+        <h2 class="section-heading">Current Phase &amp; Telemetry</h2>
+        <p class="section-lead">
+          Modeled after NASA’s Scientific Visualization Studio lunar monitor. Drag the 3D Moon sphere to inspect craters, reveal Apollo landing sites, scrub forward through the year, or toggle a Total Lunar Eclipse.
+        </p>
+      </div>
+
+      <div class="svs-console reveal">
+        <!-- Control Bar -->
+        <div class="console-controls">
+          <div class="control-group">
+            <button id="btn-play-phase" class="btn btn-primary btn-sm">▶ Play Cycle</button>
+            <button id="btn-reset-now" class="btn btn-outline btn-sm">↺ Live Now</button>
+            <input type="date" id="date-picker" class="cosmic-input" aria-label="Pick observation date" />
+          </div>
+          <div class="control-group toggles">
+            <button id="toggle-landmarks" class="chip-toggle">Apollo &amp; Craters</button>
+            <button id="toggle-farside" class="chip-toggle">Inspect Far Side</button>
+            <button id="toggle-hemi" class="chip-toggle">Hemisphere: North</button>
+            <button id="toggle-eclipse" class="chip-toggle">Blood Moon Eclipse</button>
+          </div>
+        </div>
+
+        <!-- Scrubber Timeline -->
+        <div class="scrubber-row">
+          <span class="mono-label">-15d</span>
+          <input type="range" id="phase-scrubber" min="-15" max="15" step="0.1" value="0" aria-label="Scrub days from selected date" />
+          <span class="mono-label">+15d</span>
+          <span class="scrubber-date" id="scrubber-date-label">—</span>
+        </div>
+
+        <!-- Main NASA SVS Viewport -->
+        <div class="svs-viewport">
+          <!-- Left Dials Column -->
+          <div class="svs-dials">
+            <div class="dial-card">
+              <svg viewBox="0 0 180 180" class="dial-svg" aria-label="Orbital Position Dial">
+                <circle cx="90" cy="90" r="70" stroke="rgba(220,210,255,0.22)" stroke-width="1" fill="none" />
+                <circle cx="90" cy="90" r="56" stroke="rgba(167,139,250,0.16)" stroke-width="0.8" stroke-dasharray="3 4" fill="none" />
+                <!-- Earth in center -->
+                <circle cx="90" cy="90" r="18" fill="url(#earthDialGrad)" stroke="rgba(147,197,253,0.45)" stroke-width="0.8" />
+                <path d="M90 72 A18 18 0 0 0 90 108 Z" fill="rgba(5,10,28,0.65)" />
+                <!-- Orbiting Moon Marker -->
+                <g id="svs-orbit-dot-group">
+                  <circle cx="160" cy="90" r="7" fill="#e6e2ff" stroke="rgba(124,58,237,0.8)" stroke-width="1.5" />
+                </g>
+                <text x="90" y="172" text-anchor="middle" fill="rgba(214,200,255,0.68)" font-size="9" font-family="JetBrains Mono, monospace">ORBIT TOP-DOWN</text>
+                <defs>
+                  <radialGradient id="earthDialGrad" cx="65%" cy="40%">
+                    <stop offset="0%" stop-color="#93c5fd" />
+                    <stop offset="55%" stop-color="#2563eb" />
+                    <stop offset="100%" stop-color="#1e1b4b" />
+                  </radialGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <div class="dial-card">
+              <svg viewBox="0 0 180 180" class="dial-svg" aria-label="Position Angle & Libration Dial">
+                <circle cx="90" cy="90" r="68" stroke="rgba(220,210,255,0.22)" stroke-width="1" fill="none" />
+                <circle cx="90" cy="90" r="52" stroke="rgba(220,210,255,0.12)" stroke-width="1" fill="none" />
+                <line x1="90" y1="18" x2="90" y2="162" stroke="rgba(220,210,255,0.12)" stroke-width="0.8" />
+                <line x1="18" y1="90" x2="162" y2="90" stroke="rgba(220,210,255,0.12)" stroke-width="0.8" />
+                <g id="svs-libration-needle" transform="rotate(0 90 90)">
+                  <line x1="90" y1="90" x2="90" y2="26" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" />
+                  <circle cx="90" cy="26" r="3.5" fill="#ddd6fe" />
+                </g>
+                <circle id="svs-libration-point" cx="90" cy="90" r="5" fill="#fbbf24" fill-opacity="0.85" />
+                <text x="90" y="172" text-anchor="middle" fill="rgba(214,200,255,0.68)" font-size="9" font-family="JetBrains Mono, monospace">LIBRATION / AXIS</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Center Photorealistic Moon Stage -->
+          <div class="svs-moon-center">
+            <div class="svs-moon-frame" id="svs-moon-frame">
+              <div class="svs-moon-halo" id="svs-moon-halo"></div>
+              <canvas id="svs-moon-canvas" width="520" height="520" class="interactive-moon-canvas"></canvas>
+              <div id="landmarks-layer" class="landmarks-layer" hidden></div>
+            </div>
+            <div class="svs-side-caption">
+              <span id="svs-view-label">Near Side — Facing Earth</span>
+              <span class="sep">•</span>
+              <span id="svs-phase-banner">Waxing Gibbous</span>
+            </div>
+          </div>
+
+          <!-- Right Telemetry Column -->
+          <div class="svs-telemetry">
+            <div class="telemetry-title">
+              <h3>Moon Ephemeris</h3>
+              <span id="tel-year-tag">2026</span>
+            </div>
+            <dl class="telemetry-list" id="telemetry-list">
+              <div><dt>Time</dt><dd id="tel-time">—</dd></div>
+              <div><dt>Phase</dt><dd id="tel-phase">—</dd></div>
+              <div><dt>Age</dt><dd id="tel-age">—</dd></div>
+              <div><dt>Diameter</dt><dd id="tel-diameter">—</dd></div>
+              <div><dt>Distance</dt><dd id="tel-distance">—</dd></div>
+              <div><dt>Position</dt><dd id="tel-position">—</dd></div>
+              <div><dt>Subsolar</dt><dd id="tel-subsolar">—</dd></div>
+              <div><dt>Libration</dt><dd id="tel-libration">—</dd></div>
+              <div><dt>Pos. Angle</dt><dd id="tel-posangle">—</dd></div>
+              <div><dt>Zodiac</dt><dd id="tel-zodiac">—</dd></div>
+            </dl>
+            <div class="telemetry-note" id="tel-special-note">
+              Click any Apollo marker or crater when toggled on to inspect its story.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PHASES & REVOLUTION SECTION (IMAGE 2 INSPIRED) ==================== -->
+    <section id="phases-orbit" class="content-section">
+      <div class="section-header reveal">
+        <p class="eyebrow">The Moon’s Endless Dance</p>
+        <h2 class="section-heading">Phases &amp; Orbital Revolution</h2>
+        <p class="section-lead">
+          As the Moon orbits Earth every 29.5 days (synodic cycle), the Sun always illuminates half its sphere. What we call a “phase” is simply how much of that sunlit half faces Earth from our vantage point.
+        </p>
+      </div>
+
+      <!-- Interactive Elliptical Orbit Diagram -->
+      <div class="orbit-board reveal">
+        <div class="orbit-toolbar">
+          <div class="control-group">
+            <button id="btn-orbit-play" class="btn btn-primary btn-sm">▶ Animate Revolution</button>
+            <button id="btn-orbit-wheel-toggle" class="chip-toggle active" title="When active, scrolling over the orbit rotates the Moon around the ellipse">Wheel Scroll: On</button>
+          </div>
+          <span class="orbit-status" id="orbit-status-text">Drag or scroll the orbiter around the ellipse • Click any station</span>
+        </div>
+
+        <div class="orbit-stage" id="orbit-stage">
+          <!-- Glowing Sun arc on the left (matching Image 2) -->
+          <div class="orbit-sun-arc" aria-hidden="true">
+            <span>S U N &nbsp; R A Y S &nbsp; →</span>
+          </div>
+
+          <svg class="orbit-ellipse-svg" id="orbit-ellipse-svg" viewBox="0 0 900 480" fill="none">
+            <!-- Faint directional sunlight beams -->
+            <line x1="20" y1="120" x2="880" y2="120" stroke="rgba(253,224,71,0.06)" stroke-dasharray="6 10" />
+            <line x1="20" y1="240" x2="880" y2="240" stroke="rgba(253,224,71,0.09)" stroke-dasharray="6 10" />
+            <line x1="20" y1="360" x2="880" y2="360" stroke="rgba(253,224,71,0.06)" stroke-dasharray="6 10" />
+            <!-- Elliptical orbital track (wider invisible hit ring for easy dragging) -->
+            <ellipse cx="470" cy="240" rx="285" ry="138" stroke="rgba(216,204,255,0.45)" stroke-width="1.4" />
+            <ellipse id="orbit-hit-ring" cx="470" cy="240" rx="285" ry="138" stroke="transparent" stroke-width="34" />
+            <!-- Glowing orbital progress arc from New Moon (0°) to current angle -->
+            <path id="orbit-trail-arc" d="" stroke="#a78bfa" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.82" fill="none" />
+            <!-- Subtle orbital direction arrow -->
+            <path d="M510 378 L492 371 L494 385 Z" fill="rgba(216,204,255,0.75)" />
+            <!-- Moving draggable & scrollable highlight moon -->
+            <g id="orbit-live-marker" class="orbit-live-marker" transform="translate(185, 240)" role="slider" tabindex="0" aria-label="Moon orbital position (0 to 360 degrees)" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
+              <circle class="marker-hit" r="30" fill="transparent" />
+              <circle class="marker-pulse" r="21" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-opacity="0.55" />
+              <circle r="16" fill="#0d0a1a" stroke="#c4b5fd" stroke-width="2.2" />
+              <path d="M0,-16 A16,16 0 0,0 0,16 Z" fill="#f8fafc" />
+            </g>
+          </svg>
+
+          <!-- Earth in the Center -->
+          <div class="orbit-earth" aria-label="Earth">
+            <div class="earth-sphere"></div>
+            <span class="earth-label">EARTH</span>
+          </div>
+
+          <!-- 8 Interactive Phase Stations (positioned via JS on the ellipse) -->
+          <div id="orbit-stations"></div>
+        </div>
+
+        <!-- Elliptical Orbit Scrub Slider (accessible complement to scroll/drag) -->
+        <div class="orbit-scrubber-row">
+          <span class="mono-label">0° New</span>
+          <input type="range" id="orbit-angle-slider" min="0" max="360" step="0.5" value="0" aria-label="Scrub Moon angle around the ellipse" />
+          <span class="mono-label">180° Full</span>
+          <span class="mono-label">360° New</span>
+        </div>
+
+        <!-- Live Synced Orbit Readout Strip -->
+        <div class="orbit-readout-bar">
+          <canvas id="orbit-preview-moon" width="110" height="110"></canvas>
+          <div class="orbit-readout-info">
+            <span class="pill-tag" id="orbit-active-angle">Elongation 0°</span>
+            <h3 id="orbit-active-name">New Moon</h3>
+            <p id="orbit-active-desc">Select or animate along the orbit to watch how the Moon looks from Earth at every angle.</p>
+          </div>
+          <button id="orbit-open-detail" class="btn btn-outline btn-sm">Open Full Guide</button>
+        </div>
+      </div>
+
+      <!-- Near Side vs. Far Side Comparison (Image 2 Top-Right) -->
+      <div class="sides-comparison reveal">
+        <div class="side-card">
+          <div class="side-photo-wrap">
+            <img src="assets/moon-full-nasa.jpg" alt="NASA photo of the Moon's Near Side visible from Earth" loading="lazy" />
+          </div>
+          <div class="side-copy">
+            <span class="pill-tag">Visible From Earth</span>
+            <h3>The Near Side</h3>
+            <p>
+              Wrapped in dark, smooth volcanic basalt plains called <em>maria</em> (“seas”), the Near Side has a thinner crust. Millions of years ago, molten lava flooded giant asteroid basins, creating the iconic lunar face humanity has admired forever.
+            </p>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-photo-wrap">
+            <img src="assets/moon-far-nasa.jpg" alt="NASA LRO photo of the Moon's Far Side hidden from Earth" loading="lazy" />
+          </div>
+          <div class="side-copy">
+            <span class="pill-tag">Hidden By Tidal Lock</span>
+            <h3>The Far Side</h3>
+            <p>
+              Not actually “dark”—it receives just as much sunlight as the Near Side! Heavily cratered with ancient highlands and a thicker crust, it stayed completely unseen by human eyes until Luna 3 photographed it in 1959.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fanned Phase Cards (referencing the fanned card row in Image 1) -->
+      <div class="fanned-section reveal">
+        <p class="eyebrow center">Quick Reference Deck</p>
+        <h3 class="section-subheading center">Explore the Four Principal Quarters</h3>
+        <div class="fanned-deck" id="fanned-deck"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MONTH & YEAR JOURNEY ==================== -->
+    <section id="calendar-journey" class="content-section">
+      <div class="section-header reveal">
+        <p class="eyebrow">Every Night Tracked</p>
+        <h2 class="section-heading">Monthly &amp; Yearly Moon Journey</h2>
+        <p class="section-lead">
+          Follow the Moon across an entire month day by day, or zoom out to the whole year’s almanac—highlighting named Full Moons, Supermoons, Blue Moons, and Lunar Eclipses.
+        </p>
+      </div>
+
+      <div class="view-tabs reveal" role="tablist">
+        <button class="tab-btn active" data-cal-tab="month" role="tab" aria-selected="true">Monthly Calendar</button>
+        <button class="tab-btn" data-cal-tab="year" role="tab" aria-selected="false">Full Year Almanac</button>
+      </div>
+
+      <!-- Monthly View -->
+      <div class="cal-panel active reveal" id="panel-month">
+        <div class="cal-toolbar">
+          <div class="cal-nav-group">
+            <button id="cal-prev-month" class="icon-btn" aria-label="Previous month">‹</button>
+            <h3 id="cal-month-heading">December 2026</h3>
+            <button id="cal-next-month" class="icon-btn" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-nav-group">
+            <button id="cal-jump-today" class="btn btn-outline btn-sm">Today</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <!-- Yearly Almanac View -->
+      <div class="cal-panel" id="panel-year">
+        <div class="cal-toolbar">
+          <div class="cal-nav-group">
+            <button id="year-prev" class="icon-btn" aria-label="Previous year">‹</button>
+            <h3 id="year-heading">2026 Lunar Almanac</h3>
+            <button id="year-next" class="icon-btn" aria-label="Next year">›</button>
+          </div>
+          <span class="mono-label">Click any month to open its daily calendar</span>
+        </div>
+
+        <!-- 2026 Highlights Banner -->
+        <div class="events-banner" id="year-events-banner"></div>
+
+        <!-- 12 Month Cards -->
+        <div class="year-grid" id="year-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY OF THE MOON ==================== -->
+    <section id="moon-history" class="content-section">
+      <div class="section-header reveal">
+        <p class="eyebrow">4.53 Billion Years of Wonder</p>
+        <h2 class="section-heading">History of the Moon</h2>
+        <p class="section-lead">
+          From a wandering protoplanet colliding with molten early Earth to the luminous natural satellite anchoring our tides, seasons, and poetry.
+        </p>
+      </div>
+
+      <!-- Visual Story Duo -->
+      <div class="history-hero-grid reveal">
+        <figure class="history-photo-card">
+          <img src="assets/giant-impact-nasa.jpg" alt="NASA/JPL visualization of a giant planetary collision" loading="lazy" />
+          <figcaption>
+            <strong>The Giant Impact Era (~4.53 Ga)</strong>
+            <span>NASA / JPL-Caltech concept illustrating a colossal high-speed collision between young rocky worlds, throwing glowing debris rings into orbit.</span>
+          </figcaption>
+        </figure>
+        <figure class="history-photo-card">
+          <img src="assets/earthset-orion.jpg" alt="Earth setting behind the cratered Moon photographed by NASA Orion" loading="lazy" />
+          <figcaption>
+            <strong>Earth &amp; Moon Today</strong>
+            <span>Captured by NASA’s Orion spacecraft: our fragile blue world peeking over the ancient, crater-scarred lunar horizon.</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Interactive Vertical Timeline -->
+      <div class="timeline" id="history-timeline"></div>
+    </section>
+
+    <!-- ==================== SELENOPHILE SANCTUARY & FACTS ==================== -->
+    <section class="content-section sanctuary-section">
+      <div class="geometry-duo reveal">
+        <div class="geo-circle-card">
+          <span class="pill-tag">For Selenophiles</span>
+          <h3>Why We Love the Moon</h3>
+          <p>
+            No celestial body shapes Earth’s soul like Selene. She pulls our oceans twice a day, slows our spin, shelters our axial tilt, and offers a changing silver masterpiece every single night of our lives.
+          </p>
+          <a href="#current-phase" class="btn btn-outline btn-sm">Watch Live Phase</a>
+        </div>
+        <div class="geo-square-card">
+          <span class="pill-tag">Quick Almanac</span>
+          <h3>Lunar Vital Statistics</h3>
+          <div class="facts-grid" id="selenophile-facts-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1" stroke-opacity="0.7" />
+            <path d="M27.5 16.5a8 8 0 1 0 0 15 6.4 6.4 0 1 1 0-15Z" fill="currentColor" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">SELENE</span>
+            <span class="brand-sub">Lunar Observatory</span>
+          </div>
+        </div>
+        <p class="footer-copy">
+          Real lunar imagery sourced from NASA Goddard Space Flight Center, Lunar Reconnaissance Orbiter (LRO), NASA/JPL-Caltech, and Orion Artemis public-domain archives.
+        </p>
+      </div>
+      <div class="footer-links">
+        <h4>Explore</h4>
+        <a href="#home">Home Observatory</a>
+        <a href="#current-phase">Current Phase</a>
+        <a href="#phases-orbit">Phases &amp; Revolution</a>
+        <a href="#calendar-journey">Month &amp; Year Journey</a>
+        <a href="#moon-history">History of the Moon</a>
+      </div>
+      <div class="footer-links">
+        <h4>Observing Tip</h4>
+        <p class="footer-tip">
+          For the sharpest crater detail with binoculars or a telescope, skip the Full Moon and look right along the <strong>terminator shadow line</strong> during First or Last Quarter.
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Crafted with cosmic devotion for selenophiles everywhere.</span>
+      <span>Calculations: Meeus Lunar Ephemeris (Client-Side, Live)</span>
+    </div>
+  </footer>
+
+  <!-- ==================== INTERACTIVE POP-UP MODAL ==================== -->
+  <div class="modal-backdrop" id="detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Close popup">×</button>
+      <div class="modal-body" id="modal-body">
+        <div class="modal-visual">
+          <canvas id="modal-moon-canvas" width="240" height="240"></canvas>
+          <span class="modal-badge" id="modal-badge"></span>
+        </div>
+        <div class="modal-content">
+          <p class="eyebrow" id="modal-eyebrow">Lunar Snapshot</p>
+          <h3 id="modal-title">Phase Title</h3>
+          <p class="modal-desc" id="modal-desc"></p>
+          <div class="modal-stats" id="modal-stats"></div>
+          <div class="modal-tip" id="modal-tip"></div>
+          <div class="modal-actions">
+            <button id="modal-load-in-observatory" class="btn btn-primary btn-sm">Inspect in Live Telemetry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
